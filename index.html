@@ -223,6 +223,9 @@
   .close { width: 38px; height: 38px; border-radius: 50%; border: 1.5px solid var(--line); background: transparent; color: var(--ink); font-size: 20px; cursor: pointer; line-height: 1; }
 
   footer { background: var(--footer); color: #E8EAEE; }
+  .site-footer { padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
+  a.link { color: var(--brand); text-decoration: underline; text-underline-offset: 3px; }
+  a.link:hover { color: var(--brand-ink); }
   footer a { color: #E8EAEE; text-decoration: none; font-weight: 600; }
   footer a:hover { color: #fff; text-decoration: underline; }
 
@@ -475,7 +478,7 @@
         <p class="lead muted reveal mt-4" style="--d:100ms">Pick a slot that works for you. It goes straight into my Google Calendar, and you get an invitation by email.</p>
         <p class="reveal mt-8 font-bold" id="slots-label" style="--d:180ms">Choose how much time you need</p>
         <div class="slots reveal mt-4" id="slots" style="--d:240ms"></div>
-        <p class="reveal mt-6 muted" style="--d:300ms">Prefer email? Write to <a href="mailto:dmitry9293@gmail.com">dmitry9293@gmail.com</a> and I’ll send an invite.</p>
+        <p class="reveal mt-6 muted" style="--d:300ms">Prefer email? Write to <a class="link" href="mailto:dmitry9293@gmail.com">dmitry9293@gmail.com</a> and I’ll send an invite.</p>
       </div>
       <svg class="reveal hidden md:block" style="--d:200ms" width="150" height="150" viewBox="0 0 150 150" aria-hidden="true">
         <rect x="10" y="22" width="130" height="118" rx="22" fill="var(--surface)" stroke="var(--line)" stroke-width="2"/>
@@ -489,7 +492,7 @@
   </section>
 </main>
 
-<footer id="contacts" class="pt-20 pb-12">
+<footer id="contacts" class="site-footer pt-20">
   <div class="wrap">
     <p class="text-3xl font-extrabold">Dmitriy Ezhov</p>
     <p class="mt-2 opacity-80">Salesforce Business Systems Analyst. Happy to talk about Salesforce, integrations and fintech.</p>
@@ -628,12 +631,19 @@
   const dlg = document.getElementById("booking");
   const frame = document.getElementById("booking-frame");
   const slots = document.getElementById("slots");
-  function withEmbedParam(url) { return url.includes("calendar.google.com") && !url.includes("gv=true") ? url + (url.includes("?") ? "&" : "?") + "gv=true" : url; }
+  // gv=true: embeddable view; hl=en: show Google's booking page in English to every visitor
+  function withEmbedParam(url) {
+    if (!url.includes("calendar.google.com")) return url;
+    const u = new URL(url);
+    u.searchParams.set("gv", "true");
+    u.searchParams.set("hl", "en");
+    return u.toString();
+  }
   function openBooking(url) {
     if (!url) { location.href = FALLBACK_EMAIL; return; }
     if (typeof dlg.showModal !== "function") { window.open(url, "_blank", "noopener"); return; }
     frame.src = withEmbedParam(url);
-    document.getElementById("booking-newtab").href = url;
+    document.getElementById("booking-newtab").href = withEmbedParam(url).replace("gv=true&", "").replace("&gv=true", "");
     dlg.showModal();
     if (lenis) lenis.stop();
   }
@@ -655,6 +665,7 @@
     slots.appendChild(a);
     document.getElementById("slots-label").hidden = true;
   }
+  if (BOOKING_LINKS.length === 1) document.getElementById("slots-label").textContent = "45-minute video call on Google Meet";
   document.querySelectorAll("[data-book]").forEach(b => b.addEventListener("click", () => {
     if (BOOKING_LINKS.length === 1) openBooking(BOOKING_LINKS[0].url);
     else {
@@ -699,7 +710,10 @@
                    tooltip: { callbacks: { title: i => roles[i[0].dataIndex].role, label: c => " " + focusName[roles[c.dataIndex].focus] + ": " + roles[c.dataIndex].note } } } }
     });
   }
-  function startChart() { if (started) return; started = true; draw(); }
+  function startChart() { if (started) return; started = true; draw(); if (lenis) setTimeout(() => lenis.resize(), 300); }
+  // Recalculate the scroll length once everything (fonts, images) has loaded, so the page always scrolls to the very bottom
+  window.addEventListener("load", () => { if (lenis) lenis.resize(); });
+  if (document.fonts && lenis) document.fonts.ready.then(() => lenis.resize());
   if (!window.Chart) document.getElementById("chart-caption").textContent = "The chart could not load. From 2016: requirements and specs, then payments and APIs (2018), Salesforce (2021) and integrations and AI (2025).";
   window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => { if (started) draw(); });
 </script>
