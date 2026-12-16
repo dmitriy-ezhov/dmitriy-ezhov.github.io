@@ -30,7 +30,6 @@
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script src="https://cdn.tailwindcss.com/3.4.17"></script>
 <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
 <!-- Umami analytics: visits, countries, referrers -->
 <script defer src="https://cloud.umami.is/script.js" data-website-id="fb0df579-7f29-4c09-a120-29c887853bfa"></script>
 <script>document.documentElement.classList.add("js");</script>
@@ -180,6 +179,24 @@
   @media (max-width: 480px) { .tiles { grid-template-columns: 1fr; } .tile.wide { grid-column: auto; } }
 
   .panel { background: var(--surface); border: 1px solid var(--line); border-radius: 22px; }
+  /* Career path */
+  :root { --cp-pay: var(--c-navy); }
+  @media (prefers-color-scheme: dark) { :root { --cp-pay: #4A6FA5; } }
+  .cp-legend { display: flex; flex-wrap: wrap; gap: 8px 18px; font-size: 13px; font-weight: 600; color: var(--muted); }
+  .cp-legend span { display: inline-flex; align-items: center; gap: 7px; }
+  .cp-legend i { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+  .cpath { min-height: 320px; }
+  .cpath svg { display: block; width: 100%; height: auto; overflow: visible; }
+  .cp-bar { transform-box: fill-box; transform-origin: left center; transform: scaleX(0); transition: transform 1s cubic-bezier(.2,.7,.2,1); }
+  .cp-link { transition: stroke-dashoffset .7s ease; }
+  .cp-fade { opacity: 0; transition: opacity .5s ease; }
+  .cpath.on .cp-bar { transform: none; }
+  .cpath.on .cp-link { stroke-dashoffset: 0 !important; }
+  .cpath.on .cp-fade { opacity: 1; }
+  .cp-row:hover .cp-bar { filter: brightness(1.08); }
+  .cp-pulse { transform-box: fill-box; transform-origin: center; animation: cpPulse 2.2s ease-out infinite; }
+  @keyframes cpPulse { from { transform: scale(1); opacity: .5; } to { transform: scale(2.6); opacity: 0; } }
+  @media (prefers-reduced-motion: reduce) { .cp-bar, .cp-link, .cp-fade { transition: none; } .cp-pulse { animation: none; opacity: 0; } }
   .tabs { display: inline-flex; gap: 4px; padding: 4px; border-radius: 999px; background: var(--bg); }
   .tab { border: 0; background: transparent; font: inherit; font-weight: 700; font-size: 14px; padding: 8px 16px; border-radius: 999px; color: var(--muted); cursor: pointer; }
   .tab[aria-selected="true"] { background: var(--surface); color: var(--ink); box-shadow: 0 1px 3px rgba(0,0,0,.12); }
@@ -445,8 +462,9 @@
 
       <div class="panel reveal mt-12 p-6 sm:p-8">
         <h3 class="text-xl font-extrabold">Career path</h3>
-        <p id="chart-caption" class="text-sm muted mt-2 mb-4">Roles from 2016 to today. Grey: requirements and specs. Dark blue: payments and APIs. Blue: Salesforce. Teal: integrations and AI. Hover a bar for details.</p>
-        <div class="relative h-[300px] sm:h-[340px]"><canvas id="chart" role="img" aria-label="Career timeline from 2016 to today across seven roles: requirements and specs, then payments and APIs, then Salesforce, then integrations and AI."></canvas></div>
+        <p class="text-sm muted mt-2">From requirements and specs to payments, Salesforce, and now integrations and AI.</p>
+        <div class="cp-legend mt-4"><span><i style="background:var(--chart-before)"></i>Requirements and specs</span><span><i style="background:var(--cp-pay)"></i>Payments and APIs</span><span><i style="background:var(--brand)"></i>Salesforce</span><span><i style="background:var(--c-teal)"></i>Integrations and AI</span></div>
+        <div id="cpath" class="cpath mt-6" role="img" aria-label="Career path from 2016 to today: RAMAX Group and goTRG (requirements and specs), Cardsmobile and KORUS Consulting (payments and APIs), Unlimit 2021 to 2025 with a promotion in 2023 (Salesforce), Sumsub since 2025 (integrations and AI)."></div>
       </div>
 
       <h3 class="text-xl font-extrabold mt-16 reveal">Stack</h3>
@@ -606,7 +624,7 @@
       en.target.classList.add("in");
       en.target.querySelectorAll("[data-count]").forEach(countUp);
       if (en.target.matches("[data-count]")) countUp(en.target);
-      if (en.target.contains(document.getElementById("chart"))) startChart();
+      if (en.target.contains(document.getElementById("cpath"))) startChart();
       io.unobserve(en.target);
     });
   }, { threshold: 0.15, rootMargin: "0px 0px -6% 0px" });
@@ -679,48 +697,77 @@
     }
   }));
 
-  // Charts
-  const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+  // Career path (newest on top, so the line climbs)
   const now = new Date(); const nowYear = now.getFullYear() + now.getMonth() / 12;
   const roles = [
-    { label: "RAMAX Group", role: "Business / System Analyst", range: [2016.67, 2018.42], focus: "analysis", note: "Specifications; 3 projects in production" },
-    { label: "goTRG", role: "Business / System Analyst", range: [2018.42, 2018.83], focus: "analysis", note: "English SRS with a foreign customer" },
-    { label: "Cardsmobile", role: "Business / System Analyst", range: [2018.75, 2020.92], focus: "payments", note: "Wallet, tokenization, retailer APIs" },
-    { label: "KORUS Consulting", role: "Senior System Analyst", range: [2020.83, 2021.75], focus: "payments", note: "System requirements, launch and demos" },
-    { label: "Unlimit", role: "Business Systems Analyst (Salesforce)", range: [2021.67, 2023.17], focus: "salesforce", note: "Legacy terminal CRM moved to Salesforce" },
-    { label: "Unlimit ", role: "Senior BSA / Product Manager", range: [2023.08, 2025.67], focus: "salesforce", note: "Team lead; onboarding and support automation" },
-    { label: "Sumsub", role: "Systems & Integrations PM", range: [2025.67, nowYear], focus: "ai", note: "CRM migration, integrations, AI agents" }
+    { co: "Sumsub", role: "Systems & Integrations PM", range: [2025.67, nowYear], focus: "ai", note: "CRM migration, integrations, AI agents", now: true },
+    { co: "Unlimit", role: "BSA → Senior BSA / PM", range: [2021.67, 2025.67], focus: "salesforce", note: "Terminal CRM to Salesforce; then led the Salesforce team", promo: 2023.08 },
+    { co: "KORUS Consulting", role: "Senior System Analyst", range: [2020.83, 2021.75], focus: "payments", note: "System requirements, launch and demos for a bank" },
+    { co: "Cardsmobile", role: "Business / System Analyst", range: [2018.75, 2020.92], focus: "payments", note: "Wallet, tokenization, retailer APIs" },
+    { co: "goTRG", role: "Business / System Analyst", range: [2018.42, 2018.83], focus: "analysis", note: "English SRS with a foreign customer" },
+    { co: "RAMAX Group", role: "Business / System Analyst", range: [2016.67, 2018.42], focus: "analysis", note: "Specifications; 3 projects in production" }
   ];
-  const focusName = { analysis: "Requirements and specs", payments: "Payments and APIs", salesforce: "Salesforce", ai: "Integrations and AI" };
-  let chart, started = false;
+  const focusFill = { analysis: "var(--chart-before)", payments: "var(--cp-pay)", salesforce: "var(--brand)", ai: "var(--c-teal)" };
+  let started = false, lastW = 0;
+  const esc = t => String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;");
 
   function draw() {
-    if (!window.Chart) return;
-    const ink = css("--ink"), muted = css("--muted"), line = css("--line");
-    const brand = css("--brand"), navy = css("--c-navy"), teal = css("--c-teal"), before = css("--chart-before");
-    const focusColor = { analysis: before, payments: navy, salesforce: brand, ai: teal };
-    Chart.defaults.font.family = '"Manrope", system-ui, sans-serif';
-    Chart.defaults.font.weight = "600";
-    Chart.defaults.color = muted;
-    if (chart) chart.destroy();
-    const anim = reduceMotion ? false : { duration: 1100, easing: "easeOutQuart" };
-    chart = new Chart(document.getElementById("chart"), {
-      type: "bar",
-      data: { labels: roles.map(r => r.label),
-        datasets: [{ data: roles.map(r => r.range), backgroundColor: roles.map(r => focusColor[r.focus]), borderRadius: 8, borderSkipped: false, maxBarThickness: 22 }] },
-      options: { indexAxis: "y", responsive: true, maintainAspectRatio: false, animation: anim,
-        scales: { x: { type: "linear", min: 2016, max: Math.ceil(nowYear), grid: { color: line }, ticks: { stepSize: 1, callback: v => String(v) } },
-                  y: { grid: { display: false }, ticks: { color: ink } } },
-        plugins: { legend: { display: false },
-                   tooltip: { callbacks: { title: i => roles[i[0].dataIndex].role, label: c => " " + focusName[roles[c.dataIndex].focus] + ": " + roles[c.dataIndex].note } } } }
+    const el = document.getElementById("cpath"); if (!el) return;
+    const W = Math.round(el.clientWidth); if (!W) return; lastW = W;
+    const sm = W < 560, x0 = 2016, x1 = Math.ceil(nowYear + 0.05);
+    const labW = sm ? 0 : 210, padR = 14, top = sm ? 14 : 10, rowH = sm ? 60 : 54, barH = sm ? 12 : 14;
+    const H = top + roles.length * rowH + 26;
+    const X = v => labW + (v - x0) / (x1 - x0) * (W - labW - padR);
+    const barY = i => top + i * rowH + (sm ? 26 : (rowH - barH) / 2);
+    let g = "", links = "", rows = "";
+    for (let y = x0; y <= Math.floor(nowYear); y++) {
+      if (sm && (y - x0) % 2) continue;
+      g += `<line x1="${X(y)}" x2="${X(y)}" y1="${top - 8}" y2="${H - 22}" style="stroke:var(--line)" stroke-width="1"/>` +
+           `<text x="${X(y)}" y="${H - 4}" text-anchor="middle" style="fill:var(--muted)" font-size="12" font-weight="600">${y}</text>`;
+    }
+    const n = roles.length;
+    roles.forEach((r, i) => {
+      const order = n - 1 - i;                       // oldest animates first
+      const d = order * 0.22;
+      const bx = X(r.range[0]), bw = Math.max(barH, X(r.range[1]) - bx), by = barY(i), cy = by + barH / 2;
+      const fill = focusFill[r.focus];
+      let lab;
+      if (sm) lab = `<text x="0" y="${by - 9}" font-size="14"><tspan font-weight="800" style="fill:var(--ink)">${esc(r.co)}</tspan><tspan dx="6" font-size="12" font-weight="600" style="fill:var(--muted)">${esc(r.role)}</tspan></text>`;
+      else lab = `<text x="0" y="${cy - 3}" font-size="15" font-weight="800" style="fill:var(--ink)">${esc(r.co)}</text><text x="0" y="${cy + 14}" font-size="12" font-weight="600" style="fill:var(--muted)">${esc(r.role)}</text>`;
+      let extra = "";
+      if (r.promo) {
+        const px = X(r.promo);
+        extra += `<g class="cp-fade" style="transition-delay:${d + .8}s"><circle cx="${px}" cy="${cy}" r="6" style="fill:var(--bg-alt);stroke:var(--brand)" stroke-width="3"/>` +
+                 `<text x="${px}" y="${sm ? by + barH + 14 : by - 7}" text-anchor="middle" font-size="11" font-weight="700" style="fill:var(--brand)">Promoted 2023</text></g>`;
+      }
+      if (r.now) {
+        const ex = bx + bw - barH / 2;
+        extra += `<g class="cp-fade" style="transition-delay:${d + .8}s"><circle class="cp-pulse" cx="${ex}" cy="${cy}" r="5" style="fill:${fill}"/><circle cx="${ex}" cy="${cy}" r="4" style="fill:var(--bg-alt)"/></g>`;
+      }
+      rows += `<g class="cp-row"><title>${esc(r.co)}: ${esc(r.role)}. ${esc(r.note)}</title>${lab}` +
+              `<rect class="cp-bar" x="${bx}" y="${by}" width="${bw}" height="${barH}" rx="${barH / 2}" style="fill:${fill};transition-delay:${d}s"/>${extra}</g>`;
+      if (i < n - 1) {                                 // link from the older role (below) up to this one
+        const o = roles[i + 1], oy = barY(i + 1) + barH / 2;
+        const ax = Math.max(X(o.range[0]) + barH, X(o.range[1])) - barH / 2, ay = oy;
+        const zx = bx + barH / 2, zy = cy, my = (ay + zy) / 2;
+        const len = Math.hypot(zx - ax, zy - ay) * 1.3 + 10;
+        links += `<path class="cp-link" d="M${ax} ${ay} C${ax} ${my} ${zx} ${my} ${zx} ${zy}" fill="none" style="stroke:var(--muted);opacity:.45;stroke-dasharray:${len};stroke-dashoffset:${len};transition-delay:${d - 0.05}s" stroke-width="2" stroke-linecap="round"/>`;
+      }
     });
+    el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" aria-hidden="true">${g}${links}${rows}</svg>`;
   }
-  function startChart() { if (started) return; started = true; draw(); if (lenis) setTimeout(() => lenis.resize(), 300); }
+  function startChart() {
+    if (started) return; started = true; draw();
+    const el = document.getElementById("cpath");
+    requestAnimationFrame(() => requestAnimationFrame(() => el.classList.add("on")));
+    if (lenis) setTimeout(() => lenis.resize(), 300);
+  }
+  let rT; window.addEventListener("resize", () => { clearTimeout(rT); rT = setTimeout(() => {
+    const el = document.getElementById("cpath"); if (started && el && Math.round(el.clientWidth) !== lastW) draw();
+  }, 150); });
   // Recalculate the scroll length once everything (fonts, images) has loaded, so the page always scrolls to the very bottom
   window.addEventListener("load", () => { if (lenis) lenis.resize(); });
   if (document.fonts && lenis) document.fonts.ready.then(() => lenis.resize());
-  if (!window.Chart) document.getElementById("chart-caption").textContent = "The chart could not load. From 2016: requirements and specs, then payments and APIs (2018), Salesforce (2021) and integrations and AI (2025).";
-  window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => { if (started) draw(); });
 </script>
 </body>
 </html>
