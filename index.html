@@ -117,7 +117,6 @@
   @media (prefers-reduced-motion: reduce) { .hdr .logo, .hdr.show-up .logo { transition: none; } }
   .nav a { color: var(--ink); text-decoration: none; font-weight: 600; font-size: 15px; opacity: .8; }
   .nav a:hover { opacity: 1; color: var(--ink); }
-  .progress { position: absolute; left: 0; bottom: -1px; height: 2px; background: var(--brand); width: 0; }
 
   .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; border-radius: 999px; padding: 12px 22px;
          font-weight: 700; font-size: 15px; text-decoration: none; cursor: pointer; border: 1.5px solid var(--ink);
@@ -204,6 +203,8 @@
   /* Cases */
   .case { background: var(--surface); border: 1px solid var(--line); border-radius: 22px; overflow: hidden; }
   .case + .case { margin-top: 16px; }
+  .nav a, .hdr .btn { white-space: nowrap; }
+  @media (max-width: 1023px) { .nav { display: none !important; } }
   .case summary { list-style: none; cursor: pointer; padding: 26px 28px; display: flex; gap: 20px; align-items: flex-start; justify-content: space-between; }
   .case summary::-webkit-details-marker { display: none; }
   .case h3 { font-size: 1.35rem; font-weight: 800; line-height: 1.25; }
@@ -280,7 +281,7 @@
       <a href="#impact">Impact</a>
       <a href="#cases">Cases</a>
       <a href="#experience">Experience</a>
-      <a href="#faq">FAQ</a>
+      <a href="#faq">Quick answers</a>
       <a href="#contacts">Contacts</a>
     </nav>
     <div class="flex gap-2">
@@ -288,7 +289,6 @@
       <button type="button" class="btn btn-sm btn-dark" data-book data-umami-event="Book a call" data-umami-event-place="header">Book a call</button>
     </div>
   </div>
-  <div class="progress" id="progress" aria-hidden="true"></div>
 </header>
 
 <main id="main">
@@ -627,16 +627,13 @@
     });
   });
 
-  // Header state, progress bar, light parallax
+  // Header state, light parallax
   const hdr = document.getElementById("hdr");
-  const bar = document.getElementById("progress");
   const parallax = [...document.querySelectorAll("[data-parallax]")];
   function onScroll() {
     const y = window.scrollY;
     hdr.classList.toggle("scrolled", y > 20);
     hdr.classList.toggle("show-up", y > innerHeight * 0.6);
-    const max = document.documentElement.scrollHeight - innerHeight;
-    bar.style.width = (max > 0 ? (y / max) * 100 : 0) + "%";
     if (!reduceMotion) parallax.forEach(el => {
       const r = el.parentElement.getBoundingClientRect();
       el.style.transform = `rotate(-8deg) translateY(${(r.top - innerHeight / 2) * -parseFloat(el.dataset.parallax)}px)`;
