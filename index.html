@@ -219,6 +219,11 @@
   .case-body li { margin: 4px 0; font-size: 15.5px; }
   .case-body p { font-size: 15.5px; }
   @media (max-width: 820px) { .case-body { grid-template-columns: 1fr; } }
+  .faq summary { padding: 20px 24px; align-items: center; }
+  .faq h3 { font-size: 1.12rem; }
+  .faq .plus { width: 34px; height: 34px; }
+  .case-body.faq-body { display: block; padding: 0 24px 22px; max-width: 820px; }
+  .faq + .faq { margin-top: 12px; }
   .chip { display: inline-block; font-size: 14px; font-weight: 600; padding: 6px 12px; border-radius: 999px; background: var(--bg); border: 1px solid var(--line); margin: 0 6px 8px 0; }
 
   /* Experience */
@@ -275,6 +280,7 @@
       <a href="#impact">Impact</a>
       <a href="#cases">Cases</a>
       <a href="#experience">Experience</a>
+      <a href="#faq">FAQ</a>
       <a href="#contacts">Contacts</a>
     </nav>
     <div class="flex gap-2">
@@ -492,8 +498,38 @@
     </div>
   </section>
 
+  <!-- FAQ -->
+  <section id="faq" class="section alt">
+    <div class="wrap">
+      <h2 class="title reveal">Quick answers</h2>
+      <p class="lead muted reveal mt-4" style="--d:100ms">The questions recruiters ask me most often.</p>
+      <div class="mt-12">
+        <details class="case faq reveal" style="--d:0ms">
+          <summary><h3>What roles are you looking for?</h3><span class="plus" aria-hidden="true"></span></summary>
+          <div class="case-body faq-body"><p>Business and systems analyst roles where I own processes and requirements from the first workshop to go-live: Salesforce business analyst, consultant or admin, business systems analyst, process analyst. I’m strongest on the hands-on technical side and like working across several teams.</p></div>
+        </details>
+        <details class="case faq reveal" style="--d:60ms">
+          <summary><h3>When can you start?</h3><span class="plus" aria-hidden="true"></span></summary>
+          <div class="case-body faq-body"><p>I’m flexible on the start date, so let’s discuss what works for your team.</p></div>
+        </details>
+        <details class="case faq reveal" style="--d:120ms">
+          <summary><h3>Where and how do you work?</h3><span class="plus" aria-hidden="true"></span></summary>
+          <div class="case-body faq-body"><p>I’m based in Novi Sad, Serbia. Remote, hybrid, or in an office in Novi Sad or Belgrade. Both employment and a B2B contract work for me. I work in English (C1) and Russian, and I also speak Serbian.</p></div>
+        </details>
+        <details class="case faq reveal" style="--d:180ms">
+          <summary><h3>Which domains do you know?</h3><span class="plus" aria-hidden="true"></span></summary>
+          <div class="case-body faq-body"><p>Payments and acquiring, card issuing and digital wallets, banking onboarding with KYC, KYB and AML checks, CRM and customer support. I pick up a new domain quickly.</p></div>
+        </details>
+        <details class="case faq reveal" style="--d:240ms">
+          <summary><h3>How do you use AI in your work?</h3><span class="plus" aria-hidden="true"></span></summary>
+          <div class="case-body faq-body"><p>I connected Claude to a Salesforce sandbox to read what was built and draft UAT scenarios, and I run agents that compare data between two CRMs every week and fix mismatches. AI takes the routine work, and I review every result.</p></div>
+        </details>
+      </div>
+    </div>
+  </section>
+
   <!-- Booking -->
-  <section id="book" class="section alt">
+  <section id="book" class="section">
     <div class="wrap grid md:grid-cols-[1fr_auto] gap-10 items-end">
       <div>
         <h2 class="title reveal">Find a time and book it right here</h2>
